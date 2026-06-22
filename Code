@@ -1,0 +1,119 @@
+const SHEET_NAME = "Employees";
+const LISTS_SHEET = "Lists";
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("Index")
+    .setTitle("Employee Data Capture");
+}
+
+// ======================
+// DROPDOWNS
+// ======================
+function getDropdowns() {
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheetByName(LISTS_SHEET);
+
+  const genders = sheet.getRange("A2:A")
+    .getValues()
+    .flat()
+    .filter(String);
+
+  const positions = sheet.getRange("C2:C")
+    .getValues()
+    .flat()
+    .filter(String);
+
+  return {
+    genders,
+    positions
+  };
+}
+
+// ======================
+// SAVE EMPLOYEE
+// ======================
+function saveEmployee(data) {
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheetByName(SHEET_NAME);
+
+  const values = sheet.getDataRange().getValues();
+
+  // Prevent duplicate employee numbers
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][0]).trim() === String(data.empNo).trim()) {
+      return "Employee Number already exists";
+    }
+  }
+
+  sheet.appendRow([
+    data.empNo,
+    data.name,
+    data.surname,
+    data.email,
+    data.phone,
+    data.gender,
+    data.position,
+    data.notes,
+    new Date()
+  ]);
+
+  return "Employee saved successfully";
+}
+
+// ======================
+// SEARCH EMPLOYEE
+// ======================
+function searchEmployee(empNo) {
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheetByName(SHEET_NAME);
+
+  const data = sheet.getDataRange().getValues();
+
+  for (let i = 1; i < data.length; i++) {
+
+    if (String(data[i][0]).trim() === String(empNo).trim()) {
+
+      return {
+        found: true,
+        row: i + 1,
+        empNo: data[i][0],
+        name: data[i][1],
+        surname: data[i][2],
+        email: data[i][3],
+        phone: data[i][4],
+        gender: data[i][5],
+        position: data[i][6],
+        notes: data[i][7]
+      };
+    }
+  }
+
+  return {
+    found: false
+  };
+}
+
+// ======================
+// UPDATE EMPLOYEE
+// ======================
+function updateEmployee(data) {
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheetByName(SHEET_NAME);
+
+  const row = Number(data.row);
+
+  sheet.getRange(row, 1).setValue(data.empNo);
+  sheet.getRange(row, 2).setValue(data.name);
+  sheet.getRange(row, 3).setValue(data.surname);
+  sheet.getRange(row, 4).setValue(data.email);
+  sheet.getRange(row, 5).setValue(data.phone);
+  sheet.getRange(row, 6).setValue(data.gender);
+  sheet.getRange(row, 7).setValue(data.position);
+  sheet.getRange(row, 8).setValue(data.notes);
+
+  return "Employee updated successfully";
+}
